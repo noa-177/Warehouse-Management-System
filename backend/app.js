@@ -6,6 +6,7 @@ const rateLimit = require("express-rate-limit");
 const morgan = require("morgan");
 const authRoutes = require("./routes/authRoutes");
 const app = express();
+const productRoutes = require("./routes/productRoutes");
 
 app.use(helmet());
 
@@ -14,6 +15,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+
+app.use("/api/products", productRoutes);
 
 app.use(cookieParser());
 
