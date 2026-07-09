@@ -1,6 +1,8 @@
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
+const logger = require("../utils/logger");
+
 
 exports.register = async (req, res) => {
 

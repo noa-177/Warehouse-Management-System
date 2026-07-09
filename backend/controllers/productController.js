@@ -1,18 +1,26 @@
 const Product = require("../models/Product");
+const logger = require("../utils/logger");
 
 // Create Product
 exports.createProduct = async (req, res) => {
     try {
         const product = await Product.create(req.body);
 
-        res.status(201).json({
-            success: true,
-            message: "Product created successfully",
-            data: product
-        });
+logger.info(
+    `Product ${product.product_name} created by user ${req.user.id}`
+);
+
+res.status(201).json({
+    success:true,
+    data:product
+});
 
     } catch (error) {
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -48,7 +56,11 @@ exports.getProducts = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -82,7 +94,11 @@ exports.getProductById = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -102,6 +118,9 @@ exports.updateProduct = async (req, res) => {
             req.params.id,
             req.body
         );
+        logger.info(
+    `Product ${product.id} updated by user ${req.user.id}`
+);
 
         if (!product) {
 
@@ -120,7 +139,11 @@ exports.updateProduct = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -144,8 +167,15 @@ exports.deleteProduct = async (req, res) => {
         });
 
     } catch (error) {
+        logger.info(
+    `Product ${req.params.id} deleted by user ${req.user.id}`
+);
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,

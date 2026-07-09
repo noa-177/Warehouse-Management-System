@@ -52,3 +52,16 @@ app.get("/", (req, res) => {
 
 module.exports = app;
 
+app.use((req, res) => {
+
+    res.status(404).json({
+
+        success: false,
+
+        message: "Route not found"
+
+    });
+
+});
+
+app.use(require("./middleware/errorHandler"));

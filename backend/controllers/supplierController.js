@@ -1,4 +1,6 @@
 const Supplier = require("../models/Supplier");
+const logger = require("../utils/logger");
+
 
 // Create
 exports.createSupplier = async (req, res) => {
@@ -15,7 +17,11 @@ exports.createSupplier = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -41,7 +47,11 @@ exports.getSuppliers = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -108,7 +118,11 @@ exports.updateSupplier = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -142,7 +156,11 @@ exports.deleteSupplier = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,

@@ -1,4 +1,6 @@
 const Transaction = require("../models/Transaction");
+const logger = require("../utils/logger");
+
 
 exports.createTransaction = async (req, res) => {
 
@@ -17,7 +19,11 @@ exports.createTransaction = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(400).json({
             success: false,
@@ -42,7 +48,11 @@ exports.getTransactions = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,

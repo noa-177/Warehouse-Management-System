@@ -1,4 +1,6 @@
 const Warehouse = require("../models/Warehouse");
+const logger = require("../utils/logger");
+
 
 // Create
 exports.createWarehouse = async (req, res) => {
@@ -15,7 +17,11 @@ exports.createWarehouse = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -41,7 +47,11 @@ exports.getWarehouses = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -108,7 +118,11 @@ exports.updateWarehouse = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -142,7 +156,11 @@ exports.deleteWarehouse = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,

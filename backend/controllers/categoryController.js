@@ -1,4 +1,6 @@
 const Category = require("../models/Category");
+const logger = require("../utils/logger");
+
 
 // Create
 exports.createCategory = async (req, res) => {
@@ -15,7 +17,11 @@ exports.createCategory = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -41,7 +47,11 @@ exports.getCategories = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -111,7 +121,11 @@ exports.updateCategory = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
@@ -144,7 +158,11 @@ exports.deleteCategory = async (req, res) => {
 
     } catch (error) {
 
-        console.error(error);
+        logger.error({
+    message: error.message,
+    stack: error.stack
+});
+
 
         res.status(500).json({
             success: false,
