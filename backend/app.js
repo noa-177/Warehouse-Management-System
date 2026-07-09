@@ -11,6 +11,7 @@ const categoryRoutes = require("./routes/categoryRoutes");
 const supplierRoutes = require("./routes/supplierRoutes");
 const warehouseRoutes = require("./routes/warehouseRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 app.use(helmet());
 
@@ -33,6 +34,8 @@ app.use("/api/suppliers", supplierRoutes);
 app.use("/api/warehouses", warehouseRoutes);
 
 app.use("/api/transactions", transactionRoutes);
+
+app.use("/api/dashboard", dashboardRoutes);
 
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
