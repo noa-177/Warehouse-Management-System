@@ -1,91 +1,377 @@
 const token = getToken();
 
 if (!token) {
-  window.location.href = "login.html";
+    window.location.href = "login.html";
 }
 
-const productsCountEl = document.getElementById("productsCount");
-const categoriesCountEl = document.getElementById("categoriesCount");
-const suppliersCountEl = document.getElementById("suppliersCount");
-const lowStockCountEl = document.getElementById("lowStockCount");
-const tableBody = document.getElementById("recentTransactions");
-const chartCanvas = document.getElementById("stockChart");
-const logoutBtn = document.getElementById("logoutBtn");
+let warehouseModal;
+let editingWarehouseId = null;
 
-let stockChartInstance = null;
+document.addEventListener("DOMContentLoaded", () => {
 
+    warehouseModal = new bootstrap.Modal(
+        document.getElementById("warehouseModal")
+    );
 
-async function loadDashboard() {
-  try {
-    const response = await fetch(`${API_URL}/dashboard`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
+    loadWarehouses();
+
+    document.getElementById("search").addEventListener("keyup", filterWarehouses);
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+
+        localStorage.clear();
+
+        window.location.href = "login.html";
+
     });
 
-    if (!response.ok) throw new Error("Failed to fetch dashboard data");
-
-    const data = await response.json();
-    const stats = data.statistics;
-
-    if (productsCountEl) productsCountEl.innerText = stats.totalProducts;
-    if (categoriesCountEl) categoriesCountEl.innerText = stats.totalCategories;
-    if (suppliersCountEl) suppliersCountEl.innerText = stats.totalSuppliers;
-    if (lowStockCountEl) lowStockCountEl.innerText = stats.lowStockProducts;
-
-    createChart(stats);
-    renderRecentTransactions(data.recentTransactions || []);
-  } catch (error) {
-    console.error("Error loading dashboard:", error);
-  }
-}
-
-
-function createChart(stats) {
-  const chartCanvas = document.getElementById("stockChart");
-  if (!chartCanvas) return;
-
-  const totalStock = stats.totalStock || stats.total_stock || 0;
-  const lowStock = stats.lowStockProducts || stats.low_stock || 0;
-
-  if (window.stockChartInstance) {
-    window.stockChartInstance.destroy();
-  }
-
-  window.stockChartInstance = new Chart(chartCanvas, {
-    type: "doughnut",
-    data: {
-      labels: ["Available Stock", "Low Stock"],
-      datasets: [{
-        data: [totalStock, lowStock],
-        backgroundColor: ["#198754", "#dc3545"]
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false
-    }
-  });
-}
-
-
-function renderRecentTransactions(transactions) {
-  if (!tableBody) return;
-
-  tableBody.innerHTML = transactions.map(t => `
-    <tr>
-      <td>${t.product_name}</td>
-      <td>${t.transaction_type}</td>
-      <td>${t.quantity}</td>
-    </tr>
-  `).join("");
-}
-
-
-logoutBtn.addEventListener("click", () => {
-  localStorage.clear();
-  window.location.href = "login.html";
 });
 
 
-loadDashboard();
+
+async function loadWarehouses() {
+
+    try {
+
+        const response = await fetch(`${API_URL}/warehouses`, {
+
+            headers: {
+
+                Authorization: `Bearer ${token}`
+
+            }
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            alert(result.message);
+
+            return;
+
+        }
+
+        renderTable(result.data);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert("Failed to load warehouses.");
+
+    }
+
+}
+
+
+
+function renderTable(warehouses) {
+
+    const tbody = document.getElementById("warehouseTable");
+
+    tbody.innerHTML = "";
+
+    warehouses.forEach(warehouse => {
+
+        tbody.innerHTML += `
+
+        <tr>
+
+            <td>${warehouse.warehouse_name}</td>
+
+            <td>${warehouse.location ?? ""}</td>
+
+            <td>${warehouse.manager_name ?? ""}</td>
+
+            <td>${warehouse.capacity ?? ""}</td>
+
+            <td>
+
+                <button
+                    class="btn btn-warning btn-sm me-2"
+                    onclick="editWarehouse(${warehouse.id})">
+
+                    <i class="bi bi-pencil"></i>
+
+                </button>
+
+                <button
+                    class="btn btn-danger btn-sm"
+                    onclick="deleteWarehouse(${warehouse.id})">
+
+                    <i class="bi bi-trash"></i>
+
+                </button>
+
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+}
+
+
+
+function filterWarehouses() {
+
+    const keyword = document
+        .getElementById("search")
+        .value
+        .toLowerCase();
+
+    const rows = document.querySelectorAll("#warehouseTable tr");
+
+    rows.forEach(row => {
+
+        row.style.display =
+            row.innerText.toLowerCase().includes(keyword)
+            ? ""
+            : "none";
+
+    });
+
+}
+
+
+
+function openWarehouseModal() {
+
+    editingWarehouseId = null;
+
+    document.getElementById("modalTitle").textContent =
+        "Add Warehouse";
+
+    document.getElementById("warehouse_id").value = "";
+
+    document.getElementById("warehouse_name").value = "";
+
+    document.getElementById("location").value = "";
+
+    document.getElementById("manager_name").value = "";
+
+    document.getElementById("capacity").value = "";
+
+    warehouseModal.show();
+
+}
+
+async function saveWarehouse() {
+
+    try {
+
+        const warehouse = {
+
+            warehouse_name: document.getElementById("warehouse_name").value.trim(),
+
+            location: document.getElementById("location").value.trim(),
+
+            manager_name: document.getElementById("manager_name").value.trim(),
+
+            capacity: parseInt(document.getElementById("capacity").value) || 0
+
+        };
+
+
+        if (!warehouse.warehouse_name) {
+
+            alert("Warehouse name is required.");
+
+            return;
+
+        }
+
+
+        let url = `${API_URL}/warehouses`;
+
+        let method = "POST";
+
+
+        if (editingWarehouseId) {
+
+            url = `${API_URL}/warehouses/${editingWarehouseId}`;
+
+            method = "PUT";
+
+        }
+
+
+        const response = await fetch(url, {
+
+            method,
+
+            headers: {
+
+                "Content-Type": "application/json",
+
+                Authorization: `Bearer ${token}`
+
+            },
+
+            body: JSON.stringify(warehouse)
+
+        });
+
+
+        const result = await response.json();
+
+
+        if (!response.ok) {
+
+            alert(result.message);
+
+            return;
+
+        }
+
+
+        warehouseModal.hide();
+
+        editingWarehouseId = null;
+
+        loadWarehouses();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert("Failed to save warehouse.");
+
+    }
+
+}
+
+
+
+
+
+async function editWarehouse(id) {
+
+    try {
+
+        const response = await fetch(
+
+            `${API_URL}/warehouses/${id}`,
+
+            {
+
+                headers: {
+
+                    Authorization: `Bearer ${token}`
+
+                }
+
+            }
+
+        );
+
+
+        const result = await response.json();
+
+
+        if (!response.ok) {
+
+            alert(result.message);
+
+            return;
+
+        }
+
+
+        const warehouse = result.data;
+
+        editingWarehouseId = warehouse.id;
+
+        document.getElementById("modalTitle").textContent = "Edit Warehouse";
+
+        document.getElementById("warehouse_id").value = warehouse.id;
+
+        document.getElementById("warehouse_name").value = warehouse.warehouse_name || "";
+
+        document.getElementById("location").value = warehouse.location || "";
+
+        document.getElementById("manager_name").value = warehouse.manager_name || "";
+
+        document.getElementById("capacity").value = warehouse.capacity || "";
+
+        warehouseModal.show();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert("Failed to load warehouse.");
+
+    }
+
+}
+
+
+
+
+
+async function deleteWarehouse(id) {
+
+    if (!confirm("Delete this warehouse?")) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response = await fetch(
+
+            `${API_URL}/warehouses/${id}`,
+
+            {
+
+                method: "DELETE",
+
+                headers: {
+
+                    Authorization: `Bearer ${token}`
+
+                }
+
+            }
+
+        );
+
+
+        const result = await response.json();
+
+
+        if (!response.ok) {
+
+            alert(result.message);
+
+            return;
+
+        }
+
+
+        loadWarehouses();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert("Failed to delete warehouse.");
+
+    }
+
+}
