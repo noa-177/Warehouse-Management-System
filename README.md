@@ -97,3 +97,121 @@ The dashboard provides a quick overview of the system including:
 
 
 ## Project Structure
+
+├── backend
+│ ├── config
+│ ├── controllers
+│ ├── middleware
+│ ├── models
+│ ├── routes
+│ ├── utils
+│ └── server.js
+│
+└── frontend
+├── css
+├── js
+├── dashboard.html
+├── login.html
+└── register.html
+
+## Installation and Setup
+
+### Requirements
+
+Make sure you have installed:
+
+- Node.js
+- PostgreSQL
+- Git
+
+
+### Backend Setup
+
+Go to the backend folder:
+cd backend
+
+Install dependencies:
+npm install
+
+Create a `.env` file:
+PORT=5000
+
+DB_HOST=localhost
+DB_USER=postgres
+DB_PASSWORD=your_password
+DB_NAME=warehouse_db
+DB_PORT=5432
+
+JWT_SECRET=your_secret_key
+Start the backend server:
+npm start
+The API will run on:
+http://localhost:5000
+
+### Database Setup
+
+Create a PostgreSQL database:
+
+
+CREATE DATABASE warehouse_db;
+
+
+Run the database tables using the provided SQL scripts or migrations.
+
+
+
+### Frontend Setup
+
+Open the frontend folder using a live server:
+frontend/
+Open:
+login.html
+and start using the system.
+
+## API Modules
+
+The backend provides REST API endpoints for:
+
+- Authentication
+- Users
+- Products
+- Categories
+- Suppliers
+- Warehouses
+- Transactions
+- Dashboard
+
+## User Roles
+
+### Admin
+
+Admin users have full access to the system including user and inventory management.
+
+### Manager
+
+Managers can manage products, suppliers, warehouses, and transactions.
+
+### Staff
+
+Staff users can perform daily inventory operations.
+
+## Security Implementation
+
+The system includes:
+
+- Password encryption before storing user data
+- JWT token authentication
+- Protected API routes
+- Role-based permissions
+- Request logging
+- API rate limiting
+
+## Future Improvements
+
+Some possible improvements for future versions:
+
+- Barcode scanning support
+- Email notifications for low stock items
+- Export inventory reports
+- Advanced analytics
+- Mobile application support
