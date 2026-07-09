@@ -7,6 +7,7 @@ const morgan = require("morgan");
 const authRoutes = require("./routes/authRoutes");
 const app = express();
 const productRoutes = require("./routes/productRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
 
 app.use(helmet());
 
@@ -21,6 +22,8 @@ app.use("/api/products", productRoutes);
 app.use(cookieParser());
 
 app.use(morgan("dev"));
+
+app.use("/api/categories", categoryRoutes);
 
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
